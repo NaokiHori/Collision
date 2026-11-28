@@ -1,55 +1,65 @@
-name: Deploy
-
-on:
-  workflow_dispatch:
-
+concurrency:
+  cancel-in-progress: true
+  group: "pages"
 jobs:
-  build-and-deploy-doc:
-    name: Build artifacts and deploy them to GH Pages
+  build:
+    env:
+      ARTIFACT_APP: "collision.wasm"
+      ARTIFACT_DOCS: "./artifact"
+      ARTIFACT_WEB: "./artifact"
+      ASSETS: "assets"
+    name: Build artifacts
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    concurrency:
-      group: "pages"
-      cancel-in-progress: true
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    env:
-      ASSETS: assets
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@main
-      - name: Make directory to store all artifacts
+        uses: actions/checkout@v6.0.0
+        with:
+          persist-credentials: false
+      - name: Build app (Rust)
+        run: |
+          cd app
+          make build-image
+          make build \
+            ARTIFACT=${{ env.ARTIFACT_APP }}
+      - name: Build web (TypeScript)
+        run: |
+          cd web
+          make build-image
+          mv ../app/${{ env.ARTIFACT_APP }} ./src/
+          make polish
+          make build \
+            ARTIFACT=${{ env.ARTIFACT_WEB }}
+      - name: Pack all artifacts
         run: |
           mkdir ${{ env.ASSETS }}
-      - name: Setup node
-        uses: actions/setup-node@main
-      - name: Install dependencies
-        run: |
-          npm install
-      - name: Install wasm-pack
-        run: |
-          cargo install wasm-pack
-      - name: Build WASM binary and glue code
-        run: |
-          wasm-pack build --target web
-      - name: Build web application
-        run: |
-          npm run check
-          npx \
-            vite build \
-            --outDir=${{ env.ASSETS }} \
-            --base=https://naokihori.github.io/Collision/
+          mv web/${{ env.ARTIFACT_WEB }}/* ${{ env.ASSETS }}/
           cp cover.jpg ${{ env.ASSETS }}/
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@main
-      - name: Upload HTML
-        uses: actions/upload-pages-artifact@main
+      - name: Upload assets
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: ${{ env.ASSETS }}
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@main
+    timeout-minutes: 10
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    name: Deploy
+    needs: build
+    permissions:
+      id-token: write
+      pages: write
+    runs-on: ubuntu-latest
+    steps:
+      - id: configure_pages
+        name: Setup GitHub Pages
+        uses: actions/configure-pages@v6.0.0
+      - id: deployment
+        name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v5.0.0
+    timeout-minutes: 5
+name: Deploy
+on:
+  workflow_dispatch: {}
+permissions: {}
