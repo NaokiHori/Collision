@@ -1,0 +1,18 @@
+[package]
+name = "collision"
+version = "0.1.0"
+authors = ["Naoki Hori"]
+description = "Event-driven collision simulator"
+repository = "https://github.com/NaokiHori/Collision"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "collision"
+path = "src/main.rs"
+
+[lib]
+name = "collision"
+crate-type = ["cdylib"]
+path = "src/lib.rs"

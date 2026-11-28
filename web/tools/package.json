@@ -1,0 +1,17 @@
+{
+  "name": "collision",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.90.0",
+    "oxlint-tsgolint": "^7.0.2005",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5"
+  },
+  "optionalDependencies": {
+    "@typescript/typescript-linux-arm64": "^7.0.2"
+  }
+}
