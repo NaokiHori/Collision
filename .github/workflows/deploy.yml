@@ -5,7 +5,6 @@ jobs:
   build:
     env:
       ARTIFACT_APP: "collision.wasm"
-      ARTIFACT_DOCS: "./artifact"
       ARTIFACT_WEB: "./artifact"
       ASSETS: "assets"
     name: Build artifacts
